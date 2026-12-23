@@ -19,7 +19,7 @@ import {
 } from "recharts";
 import { TagCloud } from "react-tagcloud";
 import { useJobMatch } from "@/context/JobMatchContext";
-import { DifyError, runInterview } from "@/lib/difyApi";
+import { DifyError, runInterview, uploadResume } from "@/lib/difyApi";
 import Navbar from "@/components/Navbar";
 import LoadingAnimation from "@/components/ui/LoadingAnimation";
 import ErrorModal from "@/components/ui/ErrorModal";
@@ -183,24 +183,26 @@ const tagRenderer = (tag: { value: string; count: number }, size: number, color:
 export default function DetailPage() {
   const router = useRouter();
   const { state, dispatch } = useJobMatch();
-  const { analysisOutput, analysisStatus, interviewStatus, resumeFileId, jdText, errorMessage } = state;
+  const { analysisOutput, analysisStatus, interviewStatus, resumeFile, jdText, errorMessage } = state;
 
   useEffect(() => {
     if (analysisStatus === "idle") router.replace("/");
   }, [analysisStatus, router]);
 
   const handleGenerateInterview = useCallback(async () => {
-    if (!resumeFileId || !jdText || interviewStatus === "loading") return;
+    if (!resumeFile || !jdText || interviewStatus === "loading") return;
     dispatch({ type: "SET_INTERVIEW_STATUS", payload: "loading" });
     try {
-      const output = await runInterview(jdText, resumeFileId);
+      // Dify upload IDs belong to the app that received the file.
+      const interviewFileId = await uploadResume(resumeFile, "interview");
+      const output = await runInterview(jdText, interviewFileId);
       dispatch({ type: "SET_INTERVIEW_OUTPUT", payload: output });
       router.push("/interview");
     } catch (err) {
       dispatch({ type: "SET_ERROR", payload: err instanceof DifyError ? err.message : "We couldn’t prepare your interview questions. Please try again." });
       dispatch({ type: "SET_INTERVIEW_STATUS", payload: "error" });
     }
-  }, [resumeFileId, jdText, interviewStatus, dispatch, router]);
+  }, [resumeFile, jdText, interviewStatus, dispatch, router]);
 
   const isInterviewLoading = interviewStatus === "loading";
 

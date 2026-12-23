@@ -9,7 +9,8 @@ export async function POST(request: Request) {
       return Response.json({ error: "Choose a valid resume file." }, { status: 400 });
     }
 
-    const fileId = await serverUploadFile(file);
+    const workflow = form.get("workflow") === "interview" ? "interview" : "analysis";
+    const fileId = await serverUploadFile(file, workflow);
     return Response.json({ file_id: fileId });
   } catch (err) {
     const status = err instanceof DifyServerError ? err.status : 500;

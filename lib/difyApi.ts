@@ -60,9 +60,10 @@ export interface InterviewOutput {
 
 // ─── Upload ───────────────────────────────────────────────────────────────────
 
-export async function uploadResume(file: File): Promise<string> {
+export async function uploadResume(file: File, workflow: "analysis" | "interview" = "analysis"): Promise<string> {
   const form = new FormData();
   form.append("file", file, file.name);
+  form.append("workflow", workflow);
 
   const res = await fetch("/api/upload", { method: "POST", body: form });
   const json = await res.json();

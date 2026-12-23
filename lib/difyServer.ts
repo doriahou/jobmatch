@@ -127,9 +127,6 @@ async function runWorkflow(
     user: USER_ID,
   };
 
-  console.log(`\n========== [Dify Workflow] REQUEST ==========`);
-  console.log(JSON.stringify(body, null, 2));
-  console.log(`=============================================\n`);
 
   const res = await fetch(`${BASE_URL}/workflows/run`, {
     method: "POST",
@@ -141,9 +138,6 @@ async function runWorkflow(
   });
 
   const rawText = await res.text();
-  console.log(`\n========== [Dify Workflow] RESPONSE status=${res.status} ==========`);
-  console.log(rawText);
-  console.log(`====================================================================\n`);
 
   if (!res.ok) {
     throw new DifyServerError(res.status, `Workflow request failed (${res.status}): ${rawText}`);
@@ -160,8 +154,10 @@ async function runWorkflow(
 
 // ─── File upload ──────────────────────────────────────────────────────────────
 
-export async function serverUploadFile(file: File): Promise<string> {
-  const key = requireKey(ANALYSIS_KEY, "DIFY_ANALYSIS_API_KEY");
+export async function serverUploadFile(file: File, workflow: "analysis" | "interview" = "analysis"): Promise<string> {
+  const key = workflow === "interview"
+    ? requireKey(INTERVIEW_KEY, "DIFY_INTERVIEW_API_KEY")
+    : requireKey(ANALYSIS_KEY, "DIFY_ANALYSIS_API_KEY");
 
   const form = new FormData();
   form.append("file", file, file.name);
@@ -184,11 +180,6 @@ export async function serverUploadFile(file: File): Promise<string> {
 
 // ─── Analysis workflow ────────────────────────────────────────────────────────
 
-// Both Dify workflows accept only a job description and a resume.
-function englishJobDescription(text: string) {
-  return `${text}\n\nOutput instructions: Write all user-facing text in professional US English, including summaries, skills, chart labels, questions, and tips. Keep chart labels brief. Use Technical, Behavioral, Project, or Situational for interview categories. Preserve the required JSON schema.`;
-}
-
 export async function serverRunAnalysis(
   jdText: string,
   fileId: string
@@ -196,7 +187,7 @@ export async function serverRunAnalysis(
   const key = requireKey(ANALYSIS_KEY, "DIFY_ANALYSIS_API_KEY");
 
   const outputs = await runWorkflow(key, {
-    jd: englishJobDescription(jdText),
+    jd: jdText,
     resume: {
       transfer_method: "local_file",
       upload_file_id: fileId,
@@ -224,7 +215,7 @@ export async function serverRunInterview(
   const key = requireKey(INTERVIEW_KEY, "DIFY_INTERVIEW_API_KEY");
 
   const outputs = await runWorkflow(key, {
-    jd: englishJobDescription(jdText),
+    jd: jdText,
     resume: {
       transfer_method: "local_file",
       upload_file_id: fileId,
@@ -232,9 +223,6 @@ export async function serverRunInterview(
     },
   });
 
-  console.log(`\n========== [Interview] outputs keys ==========`);
-  console.log(JSON.stringify(outputs, null, 2));
-  console.log(`==============================================\n`);
 
   // Try common output variable names from Dify end-node
   const raw =
@@ -283,7 +271,10 @@ export async function serverRunInterview(
     return {
       category: categoryNames.get(category.toLowerCase()) ?? (category || "Other"),
       question: String(item.question ?? item.content ?? item.text ?? item.q ?? ""),
-      hint: item.hint != null ? String(item.hint) : undefined,
+      hint: item.hint != null ? String(item.hint)
+        : Array.isArray(item.reference_points)
+          ? item.reference_points.map(String).join(" ")
+          : undefined,
     } satisfies InterviewQuestion;
   }).filter((q) => q.question);
 
