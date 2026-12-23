@@ -12,7 +12,7 @@ export default function Navbar() {
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-      className="h-14 flex items-center px-8 shrink-0"
+      className="h-14 flex items-center justify-between px-4 lg:px-8 shrink-0"
       style={{
         background: "rgba(255,255,255,0.7)",
         backdropFilter: "blur(20px)",
@@ -38,14 +38,14 @@ export default function Navbar() {
       </div>
 
       {/* Center: status breadcrumb */}
-      <div className="flex-1 flex items-center justify-center gap-3 text-xs text-slate-400">
-        <Step active={state.analysisStatus !== "idle" || !state.jdText} done={!!state.jdText} label="输入 JD" n={1} />
+      <div className="hidden md:flex flex-1 items-center justify-center gap-3 text-xs text-slate-400">
+        <Step active={state.analysisStatus !== "idle" || !state.jdText} done={!!state.jdText} label="Job description" n={1} />
         <Chevron />
-        <Step active={!!state.jdText} done={!!state.resumeFile} label="上传简历" n={2} />
+        <Step active={!!state.jdText} done={!!state.resumeFile} label="Resume" n={2} />
         <Chevron />
-        <Step active={!!state.resumeFile} done={isDone} label="AI 分析" n={3} />
+        <Step active={!!state.resumeFile} done={isDone} label="Match report" n={3} />
         <Chevron />
-        <Step active={false} done={false} label="面试模拟" n={4} disabled />
+        <Step active={false} done={false} label="Interview prep" n={4} disabled />
       </div>
 
       {/* Right: reset */}
@@ -60,7 +60,7 @@ export default function Navbar() {
             <polyline points="1 4 1 10 7 10" />
             <path d="M3.51 15a9 9 0 1 0 .49-3.46" />
           </svg>
-          重置
+          Start over
         </motion.button>
       )}
     </motion.header>

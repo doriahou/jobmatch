@@ -31,7 +31,7 @@ function parseStructured(raw: unknown): Record<string, unknown> {
     }
   }
   if (raw && typeof raw === "object") return raw as Record<string, unknown>;
-  throw new Error("工作流未返回结构化数据，请检查 Dify 输出配置");
+  throw new Error("Missing structured output");
 }
 
 /**
@@ -146,13 +146,13 @@ async function runWorkflow(
   console.log(`====================================================================\n`);
 
   if (!res.ok) {
-    throw new DifyServerError(res.status, `工作流请求失败 (${res.status}): ${rawText}`);
+    throw new DifyServerError(res.status, `Workflow request failed (${res.status}): ${rawText}`);
   }
 
   const data = JSON.parse(rawText) as { data?: { status?: string; error?: string; outputs?: Record<string, unknown> } };
 
   if (data.data?.status === "failed") {
-    throw new DifyServerError(500, `工作流执行失败: ${data.data.error ?? "未知错误"}`);
+    throw new DifyServerError(500, `Workflow failed: ${data.data.error ?? "Unknown error"}`);
   }
 
   return data.data?.outputs ?? {};
@@ -175,7 +175,7 @@ export async function serverUploadFile(file: File): Promise<string> {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new DifyServerError(res.status, `文件上传失败 (${res.status}): ${text}`);
+    throw new DifyServerError(res.status, `We couldn’t upload your resume. Please try again. (${res.status}): ${text}`);
   }
 
   const data = await res.json();
@@ -184,6 +184,11 @@ export async function serverUploadFile(file: File): Promise<string> {
 
 // ─── Analysis workflow ────────────────────────────────────────────────────────
 
+// Both Dify workflows accept only a job description and a resume.
+function englishJobDescription(text: string) {
+  return `${text}\n\nOutput instructions: Write all user-facing text in professional US English, including summaries, skills, chart labels, questions, and tips. Keep chart labels brief. Use Technical, Behavioral, Project, or Situational for interview categories. Preserve the required JSON schema.`;
+}
+
 export async function serverRunAnalysis(
   jdText: string,
   fileId: string
@@ -191,7 +196,7 @@ export async function serverRunAnalysis(
   const key = requireKey(ANALYSIS_KEY, "DIFY_ANALYSIS_API_KEY");
 
   const outputs = await runWorkflow(key, {
-    jd: jdText,
+    jd: englishJobDescription(jdText),
     resume: {
       transfer_method: "local_file",
       upload_file_id: fileId,
@@ -206,6 +211,12 @@ export async function serverRunAnalysis(
 
 // ─── Interview workflow ───────────────────────────────────────────────────────
 
+const categoryNames = new Map([
+  ["技术", "Technical"], ["行为", "Behavioral"], ["项目", "Project"], ["情景", "Situational"],
+  ["其他", "Other"], ["technical", "Technical"], ["behavioral", "Behavioral"],
+  ["project", "Project"], ["situational", "Situational"],
+]);
+
 export async function serverRunInterview(
   jdText: string,
   fileId: string
@@ -213,7 +224,7 @@ export async function serverRunInterview(
   const key = requireKey(INTERVIEW_KEY, "DIFY_INTERVIEW_API_KEY");
 
   const outputs = await runWorkflow(key, {
-    jd: jdText,
+    jd: englishJobDescription(jdText),
     resume: {
       transfer_method: "local_file",
       upload_file_id: fileId,
@@ -238,7 +249,7 @@ export async function serverRunInterview(
   if (!raw) {
     throw new DifyServerError(
       500,
-      `面试题 Workflow 未返回数据。outputs 字段：${JSON.stringify(outputs)}`
+      `Missing interview output: ${JSON.stringify(outputs)}`
     );
   }
 
@@ -247,7 +258,7 @@ export async function serverRunInterview(
   try {
     parsed = parseStructured(raw);
   } catch {
-    throw new DifyServerError(500, `面试题数据解析失败，原始内容：${String(raw).slice(0, 200)}`);
+    throw new DifyServerError(500, `Invalid interview output: ${String(raw).slice(0, 200)}`);
   }
 
   // Normalise into InterviewOutput shape
@@ -267,10 +278,10 @@ export async function serverRunInterview(
 
   // Ensure each question has required fields
   const normalizedQuestions: InterviewQuestion[] = questions.map((q) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const item = q as any;
+    const item = q as unknown as Record<string, unknown>;
+    const category = String(item.category ?? item.type ?? item.kind ?? "").trim();
     return {
-      category: String(item.category ?? item.type ?? item.kind ?? "其他"),
+      category: categoryNames.get(category.toLowerCase()) ?? (category || "Other"),
       question: String(item.question ?? item.content ?? item.text ?? item.q ?? ""),
       hint: item.hint != null ? String(item.hint) : undefined,
     } satisfies InterviewQuestion;

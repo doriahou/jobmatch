@@ -4,7 +4,7 @@ import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useJobMatch } from "@/context/JobMatchContext";
-import { uploadResume, runAnalysis } from "@/lib/difyApi";
+import { DifyError, uploadResume, runAnalysis } from "@/lib/difyApi";
 import Navbar from "@/components/Navbar";
 import LoadingAnimation from "@/components/ui/LoadingAnimation";
 import ErrorModal from "@/components/ui/ErrorModal";
@@ -54,14 +54,14 @@ function AnalyzeButton({ onClick, disabled, loading }: { onClick: () => void; di
               <circle className="opacity-30" cx="12" cy="12" r="10" stroke="white" strokeWidth="3" />
               <path className="opacity-90" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            分析中...
+            Checking your match…
           </>
         ) : (
           <>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            开始分析
+            Check my match
           </>
         )}
       </span>
@@ -80,7 +80,7 @@ export default function HomePage() {
   const canAnalyze = jdText.trim().length > 10 && resumeFile !== null && !isLoading;
 
   const loadingLabel =
-    analysisStatus === "uploading" ? "上传简历中..." : "AI 分析中...";
+    analysisStatus === "uploading" ? "Uploading your resume…" : "Comparing your resume with the job description…";
 
   const handleAnalyze = useCallback(async () => {
     if (!canAnalyze || !resumeFile) return;
@@ -100,7 +100,7 @@ export default function HomePage() {
     } catch (err) {
       dispatch({
         type: "SET_ERROR",
-        payload: err instanceof Error ? err.message : "分析失败，请稍后重试",
+        payload: err instanceof DifyError ? err.message : "We couldn’t check your match. Please try again.",
       });
     }
   }, [canAnalyze, resumeFile, jdText, dispatch, router]);
@@ -127,20 +127,20 @@ export default function HomePage() {
         onClose={() => dispatch({ type: "CLEAR_ERROR" })}
       />
 
-      <div className="flex-1 flex overflow-hidden px-6 pb-5 pt-4 gap-5">
-        <div className="flex-1 flex flex-col gap-4 min-w-0">
+      <div className="flex-1 flex overflow-y-auto px-4 md:px-6 pb-5 pt-4 gap-5">
+        <div className="flex-1 flex flex-col gap-4 min-w-0 min-h-[760px] md:min-h-[460px]">
 
           {/* Compact heading */}
           <motion.div
-            className="flex items-baseline gap-3"
+            className="flex flex-wrap items-baseline gap-x-3 gap-y-1"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h1 className="text-2xl font-black tracking-tight gradient-text">简历匹配分析</h1>
-            <p className="text-slate-400 text-sm">粘贴 JD 并上传简历，AI 秒级完成匹配评估</p>
-            <kbd className="ml-auto text-[10px] text-slate-400 px-2 py-0.5 rounded border border-slate-200 bg-white/60 font-mono shrink-0" title="快捷键">
-              ⌘ Enter
+            <h1 className="text-2xl font-black tracking-tight gradient-text">Check your job match</h1>
+            <p className="text-slate-400 text-sm">See how your resume matches the job requirements.</p>
+            <kbd className="hidden md:block ml-auto text-[10px] text-slate-400 px-2 py-0.5 rounded border border-slate-200 bg-white/60 font-mono shrink-0" title="Keyboard shortcut">
+              ⌘ / Ctrl + Enter
             </kbd>
           </motion.div>
 
@@ -169,7 +169,7 @@ export default function HomePage() {
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               >
                 {/* Two-column inputs */}
-                <div className="flex-1 grid grid-cols-2 divide-x divide-white/60 overflow-hidden">
+                <div className="flex-1 grid grid-rows-2 md:grid-rows-1 md:grid-cols-2 md:divide-x divide-white/60 overflow-hidden">
                   <div className="flex flex-col p-5 overflow-hidden">
                     <JDInput />
                   </div>
@@ -180,7 +180,7 @@ export default function HomePage() {
 
                 {/* Action bar */}
                 <div
-                  className="flex items-center justify-between px-5 py-3 shrink-0"
+                  className="flex flex-wrap gap-2 items-center justify-between px-5 py-3 shrink-0"
                   style={{ borderTop: "1px solid rgba(255,255,255,0.7)", background: "rgba(255,255,255,0.4)" }}
                 >
                   <motion.p
@@ -190,10 +190,10 @@ export default function HomePage() {
                     animate={{ opacity: 1 }}
                   >
                     {!jdText.trim()
-                      ? "① 粘贴职位描述"
+                      ? "Paste the job description to get started."
                       : !resumeFile
-                      ? "② 上传简历文件"
-                      : "就绪 — 点击分析或按 ⌘ Enter"}
+                      ? "Upload your resume to continue."
+                      : "Ready to check your match."}
                   </motion.p>
 
                   <AnalyzeButton onClick={handleAnalyze} disabled={!canAnalyze} loading={isLoading} />

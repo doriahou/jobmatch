@@ -11,10 +11,10 @@ import LoadingAnimation from "@/components/ui/LoadingAnimation";
 // ─── Category config ──────────────────────────────────────────────────────────
 
 const CATEGORY_STYLE: Record<string, { label: string; bg: string; text: string; dot: string }> = {
-  技术: { label: "技术", bg: "rgba(147,197,253,0.2)", text: "#3b82f6", dot: "#60a5fa" },
-  行为: { label: "行为", bg: "rgba(110,231,183,0.2)", text: "#059669", dot: "#34d399" },
-  项目: { label: "项目", bg: "rgba(196,181,253,0.2)", text: "#7c3aed", dot: "#a78bfa" },
-  情景: { label: "情景", bg: "rgba(253,230,138,0.2)", text: "#b45309", dot: "#fbbf24" },
+  Technical: { label: "Technical", bg: "rgba(147,197,253,0.2)", text: "#3b82f6", dot: "#60a5fa" },
+  Behavioral: { label: "Behavioral", bg: "rgba(110,231,183,0.2)", text: "#059669", dot: "#34d399" },
+  Project: { label: "Project", bg: "rgba(196,181,253,0.2)", text: "#7c3aed", dot: "#a78bfa" },
+  Situational: { label: "Situational", bg: "rgba(253,230,138,0.2)", text: "#b45309", dot: "#fbbf24" },
 };
 
 function categoryStyle(cat: string) {
@@ -75,7 +75,7 @@ function QuestionCard({ q, index }: { q: InterviewQuestion; index: number }) {
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="group-open:rotate-90 transition-transform">
               <polyline points="9 18 15 12 9 6" />
             </svg>
-            查看答题提示
+            Show answer tip
           </summary>
           <p className="mt-2 text-xs text-slate-500 leading-relaxed pl-4 border-l-2" style={{ borderColor: style.dot }}>
             {q.hint}
@@ -101,7 +101,7 @@ export default function InterviewPage() {
   const questions = interviewOutput?.questions ?? [];
   const grouped = questions.reduce<Record<string, InterviewQuestion[]>>(
     (acc, q) => {
-      (acc[q.category ?? "其他"] ??= []).push(q);
+      (acc[q.category ?? "Other"] ??= []).push(q);
       return acc;
     },
     {}
@@ -129,7 +129,7 @@ export default function InterviewPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           >
-            <LoadingAnimation label="正在生成面试题..." />
+            <LoadingAnimation label="Preparing your interview questions…" />
           </motion.div>
         )}
 
@@ -144,13 +144,13 @@ export default function InterviewPage() {
           >
             {/* Header */}
             <motion.div
-              className="flex items-baseline gap-3 mb-5"
+              className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-5"
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <h1 className="text-2xl font-black tracking-tight gradient-text">面试题库</h1>
-              <p className="text-slate-400 text-sm">共 {totalCount} 道题，按分类整理</p>
+              <h1 className="text-2xl font-black tracking-tight gradient-text">Interview practice</h1>
+              <p className="text-slate-400 text-sm">{totalCount} practice {totalCount === 1 ? "question" : "questions"} for this role</p>
               <button
                 onClick={() => router.push("/detail")}
                 className="ml-auto flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-blue-500 transition-colors px-3 py-1.5 rounded-xl hover:bg-blue-50/60"
@@ -160,7 +160,7 @@ export default function InterviewPage() {
                     <polyline points="15 18 9 12 15 6" />
                   </svg>
                 </span>
-                返回分析报告
+                Back to match report
               </button>
             </motion.div>
 
@@ -177,7 +177,7 @@ export default function InterviewPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.05 }}
               >
-                <p className="text-xs text-slate-400 uppercase tracking-widest mb-2">面试准备建议</p>
+                <p className="text-xs text-slate-400 uppercase tracking-widest mb-2">Interview tips</p>
                 {interviewOutput.summary}
               </motion.div>
             )}
@@ -196,14 +196,14 @@ export default function InterviewPage() {
                     transition={{ duration: 0.3 }}
                   >
                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: style.dot }} />
-                    {cat} · {qs.length} 题
+                    {cat} ({qs.length})
                   </motion.div>
                 );
               })}
             </div>
 
             {/* Questions grid — multi-column */}
-            <div className="columns-2 xl:columns-3 gap-4 space-y-4">
+            <div className="columns-1 sm:columns-2 xl:columns-3 gap-4 space-y-4">
               {questions.map((q, i) => (
                 <div key={i} className="break-inside-avoid">
                   <QuestionCard q={q} index={i} />

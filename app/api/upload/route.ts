@@ -6,19 +6,16 @@ export async function POST(request: Request) {
     const file = form.get("file");
 
     if (!(file instanceof File)) {
-      return Response.json({ error: "请上传有效的文件" }, { status: 400 });
+      return Response.json({ error: "Choose a valid resume file." }, { status: 400 });
     }
 
     const fileId = await serverUploadFile(file);
     return Response.json({ file_id: fileId });
   } catch (err) {
-    if (err instanceof DifyServerError) {
-      return Response.json(
-        { error: err.message, code: "DIFY_ERROR" },
-        { status: err.status }
-      );
-    }
-    const message = err instanceof Error ? err.message : "文件上传失败";
-    return Response.json({ error: message, code: "INTERNAL" }, { status: 500 });
+    const status = err instanceof DifyServerError ? err.status : 500;
+    const message = status === 429
+      ? "Too many requests. Wait a moment and try again."
+      : "We couldn’t upload your resume. Please try again.";
+    return Response.json({ error: message, code: err instanceof DifyServerError ? "DIFY_ERROR" : "INTERNAL" }, { status });
   }
 }

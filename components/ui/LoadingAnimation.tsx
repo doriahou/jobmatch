@@ -7,7 +7,7 @@ interface LoadingAnimationProps {
 }
 
 export default function LoadingAnimation({
-  label = "AI 分析中...",
+  label = "Comparing your resume with the job description…",
 }: LoadingAnimationProps) {
   return (
     <div className="flex flex-col items-center justify-center gap-6 py-12">

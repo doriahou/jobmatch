@@ -60,11 +60,11 @@ export default function ResumeUpload() {
     (file: File) => {
       setFileError(null);
       if (!ACCEPTED_TYPES.includes(file.type) && !file.name.match(/\.(pdf|doc|docx|txt)$/i)) {
-        setFileError("仅支持 PDF、Word (.doc/.docx) 或 TXT 文件");
+        setFileError("Choose a PDF, Word (.doc or .docx), or TXT file.");
         return;
       }
       if (file.size > MAX_SIZE_MB * 1024 * 1024) {
-        setFileError(`文件大小不能超过 ${MAX_SIZE_MB}MB`);
+        setFileError(`Choose a file no larger than ${MAX_SIZE_MB} MB.`);
         return;
       }
       dispatch({ type: "SET_RESUME_FILE", payload: file });
@@ -110,7 +110,7 @@ export default function ResumeUpload() {
           </svg>
         </div>
         <h2 className="font-semibold text-slate-700 text-sm tracking-wide uppercase">
-          上传简历 Resume Upload
+          Your resume
         </h2>
       </div>
 
@@ -162,13 +162,13 @@ export default function ResumeUpload() {
                 style={{ background: "rgba(110,231,183,0.2)" }}
               >
                 <CheckIcon />
-                文件已就绪
+                Ready to upload
               </div>
 
               {/* Replace button */}
               {!isDisabled && (
                 <label className="cursor-pointer text-xs text-slate-400 hover:text-blue-500 transition-colors underline underline-offset-2">
-                  更换文件
+                  Choose another file
                   <input
                     type="file"
                     accept={ACCEPTED_EXTENSIONS}
@@ -204,13 +204,13 @@ export default function ResumeUpload() {
 
               <div className="text-center">
                 <p className="font-medium text-slate-600 text-sm">
-                  {isDragging ? "松开上传文件" : "拖拽简历到此处"}
+                  {isDragging ? "Drop your resume here" : "Drag and drop your resume here"}
                 </p>
                 <p className="text-slate-400 text-xs mt-1">
-                  或 <span className="text-blue-400 font-medium">点击选择文件</span>
+                  or <span className="text-blue-400 font-medium">choose a file</span>
                 </p>
                 <p className="text-slate-300 text-xs mt-2">
-                  支持 PDF · Word · TXT &nbsp;|&nbsp; 最大 {MAX_SIZE_MB}MB
+                  PDF, Word, or TXT &nbsp;|&nbsp; Up to {MAX_SIZE_MB} MB
                 </p>
               </div>
 

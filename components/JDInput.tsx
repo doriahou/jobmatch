@@ -18,7 +18,7 @@ export default function JDInput() {
           JD
         </div>
         <h2 className="font-semibold text-slate-700 text-sm tracking-wide uppercase">
-          职位描述 Job Description
+          Job description
         </h2>
       </div>
 
@@ -32,14 +32,14 @@ export default function JDInput() {
             boxShadow: "0 0 0 2px rgba(147,197,253,0.5)",
           }}
         />
-        <textarea
+        <textarea aria-label="Job description"
           value={state.jdText}
           onChange={(e) =>
             dispatch({ type: "SET_JD_TEXT", payload: e.target.value })
           }
           disabled={isDisabled}
-          placeholder="将职位描述粘贴到这里...&#10;&#10;例如：我们正在寻找一名前端工程师，需要熟悉 React、TypeScript..."
-          className="w-full h-full resize-none rounded-xl px-4 py-3 text-sm text-slate-700 placeholder:text-slate-400 bg-white/50 border border-white/70 outline-none transition-all duration-200 leading-relaxed disabled:opacity-50 disabled:cursor-not-allowed"
+          placeholder="Paste the job description here. Include the responsibilities, required skills, and preferred qualifications."
+          className="w-full h-full resize-none rounded-xl px-4 pt-3 pb-10 text-sm text-slate-700 placeholder:text-slate-400 bg-white/50 border border-white/70 outline-none transition-all duration-200 leading-relaxed disabled:opacity-50 disabled:cursor-not-allowed"
           style={{ fontFamily: "var(--font-geist-sans)" }}
         />
 
@@ -50,7 +50,7 @@ export default function JDInput() {
             animate={{ opacity: 1 }}
             className="absolute bottom-3 right-3 text-xs text-slate-400 select-none pointer-events-none"
           >
-            {state.jdText.length} 字
+            {state.jdText.length.toLocaleString("en-US")} {state.jdText.length === 1 ? "character" : "characters"}
           </motion.span>
         )}
       </div>

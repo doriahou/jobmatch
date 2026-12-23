@@ -19,7 +19,7 @@ import {
 } from "recharts";
 import { TagCloud } from "react-tagcloud";
 import { useJobMatch } from "@/context/JobMatchContext";
-import { runInterview } from "@/lib/difyApi";
+import { DifyError, runInterview } from "@/lib/difyApi";
 import Navbar from "@/components/Navbar";
 import LoadingAnimation from "@/components/ui/LoadingAnimation";
 import ErrorModal from "@/components/ui/ErrorModal";
@@ -96,7 +96,7 @@ function ScoreRing({ score }: { score: number }) {
           / 100
         </text>
       </svg>
-      <p className="text-xs text-slate-400 tracking-wide">综合匹配分</p>
+      <p className="text-xs text-slate-400 tracking-wide">Overall match score</p>
     </div>
   );
 }
@@ -197,7 +197,7 @@ export default function DetailPage() {
       dispatch({ type: "SET_INTERVIEW_OUTPUT", payload: output });
       router.push("/interview");
     } catch (err) {
-      dispatch({ type: "SET_ERROR", payload: err instanceof Error ? err.message : "面试题生成失败" });
+      dispatch({ type: "SET_ERROR", payload: err instanceof DifyError ? err.message : "We couldn’t prepare your interview questions. Please try again." });
       dispatch({ type: "SET_INTERVIEW_STATUS", payload: "error" });
     }
   }, [resumeFileId, jdText, interviewStatus, dispatch, router]);
@@ -222,7 +222,7 @@ export default function DetailPage() {
         {analysisStatus !== "done" && (
           <motion.div key="loading" className="flex-1 flex items-center justify-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <LoadingAnimation label="正在生成分析报告..." />
+            <LoadingAnimation label="Preparing your match report…" />
           </motion.div>
         )}
 
@@ -233,23 +233,23 @@ export default function DetailPage() {
             transition={{ duration: 0.4 }}>
 
             {/* Page heading */}
-            <motion.div className="flex items-baseline gap-3 mb-4"
+            <motion.div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4"
               initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}>
-              <h1 className="text-2xl font-black tracking-tight gradient-text">分析报告</h1>
-              <p className="text-slate-400 text-sm">基于 JD 与简历的 AI 匹配评估</p>
+              <h1 className="text-2xl font-black tracking-tight gradient-text">Your match report</h1>
+              <p className="text-slate-400 text-sm">How your skills and experience compare with the job requirements.</p>
             </motion.div>
 
             {/* ── 3-column grid ── */}
             <div className="grid grid-cols-12 gap-4">
 
-              {/* ══ LEFT (col 1-3): 匹配总结 + 优势亮点 + 技能缺口 ══ */}
-              <div className="col-span-3 flex flex-col gap-4">
+              {/* ══ LEFT (col 1-3): Match summary + Your strengths + Skills missing from your resume ══ */}
+              <div className="col-span-12 lg:col-span-3 min-w-0 flex flex-col gap-4">
 
-                {/* 匹配总结：评分环 + AI 综合评价合并 */}
+                {/* Match summary：评分环 + AI 综合评价合并 */}
                 <Panel delay={0.05}>
                   {/* 顶部标签 */}
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">匹配总结</p>
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest">Match summary</p>
 
                   {/* 评分环 */}
                   <div className="flex justify-center pt-1 pb-2">
@@ -265,9 +265,9 @@ export default function DetailPage() {
                   )}
                 </Panel>
 
-                {/* 优势亮点 */}
+                {/* Your strengths */}
                 {analysisOutput.strengths && analysisOutput.strengths.length > 0 && (
-                  <Panel title="优势亮点" delay={0.1}>
+                  <Panel title="Your strengths" delay={0.1}>
                     <ul className="flex flex-col gap-2">
                       {analysisOutput.strengths.map((s, i) => (
                         <li key={`strength-${i}`} className="flex items-start gap-2 text-xs text-slate-600">
@@ -284,9 +284,9 @@ export default function DetailPage() {
                   </Panel>
                 )}
 
-                {/* 技能缺口 */}
+                {/* Skills missing from your resume */}
                 {analysisOutput.missing_skills && analysisOutput.missing_skills.length > 0 && (
-                  <Panel title="技能缺口" delay={0.15}>
+                  <Panel title="Skills missing from your resume" delay={0.15}>
                     <div className="flex flex-wrap gap-1.5">
                       {analysisOutput.missing_skills.map((s, i) => (
                         <span key={`missing-${i}`}
@@ -300,23 +300,23 @@ export default function DetailPage() {
                 )}
               </div>
 
-              {/* ══ MIDDLE (col 4-8): 雷达图 + 技能对比 ══ */}
-              <div className="col-span-5 flex flex-col gap-4">
+              {/* ══ MIDDLE (col 4-8): 雷达图 + Skills comparison ══ */}
+              <div className="col-span-12 lg:col-span-5 min-w-0 flex flex-col gap-4">
 
-                {/* 能力雷达图 */}
-                <Panel title="能力雷达图" delay={0.1}>
+                {/* Match by category */}
+                <Panel title="Match by category" delay={0.1}>
                   <ResponsiveContainer width="100%" height={260}>
                     <RadarChart data={analysisOutput.matching_radar}>
                       <PolarGrid stroke="rgba(147,197,253,0.3)" />
                       <PolarAngleAxis dataKey="subject" tick={<RadarTick />} />
-                      <Radar name="匹配度" dataKey="score"
+                      <Radar name="Match score" dataKey="score"
                         stroke="#60a5fa" fill="#93C5FD" fillOpacity={0.35} strokeWidth={2} />
                     </RadarChart>
                   </ResponsiveContainer>
                 </Panel>
 
-                {/* 技能对比（从右侧移至此） */}
-                <Panel title="技能对比" delay={0.15}>
+                {/* Skills comparison（从右侧移至此） */}
+                <Panel title="Skills comparison" delay={0.15}>
                   <ResponsiveContainer width="100%" height={210}>
                     <BarChart
                       data={analysisOutput.skill_analysis}
@@ -326,24 +326,24 @@ export default function DetailPage() {
                     >
                       <CartesianGrid strokeDasharray="3 3" stroke="rgba(203,213,225,0.4)" horizontal={false} />
                       <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 10, fill: "#94a3b8" }} />
-                      <YAxis type="category" dataKey="skill" tick={{ fontSize: 10, fill: "#64748b" }} width={68} />
+                      <YAxis type="category" dataKey="skill" tick={{ fontSize: 10, fill: "#64748b" }} width={96} />
                       <Tooltip content={<GlassTooltip />} />
                       <Legend iconSize={8} wrapperStyle={{ fontSize: 10 }} />
-                      <Bar dataKey="resume" name="我的水平" fill="#93C5FD" radius={[0, 4, 4, 0]} />
-                      <Bar dataKey="required" name="JD 要求" fill="#6EE7B7" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="resume" name="Your resume" fill="#93C5FD" radius={[0, 4, 4, 0]} />
+                      <Bar dataKey="required" name="Job requirements" fill="#6EE7B7" radius={[0, 4, 4, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </Panel>
               </div>
 
-              {/* ══ RIGHT (col 9-12): 关键词云 + 查看面试题 CTA ══ */}
-              <div className="col-span-4 flex flex-col gap-4">
+              {/* ══ RIGHT (col 9-12): Key terms + Practice interview questions CTA ══ */}
+              <div className="col-span-12 lg:col-span-4 min-w-0 flex flex-col gap-4">
                 {analysisOutput.word_cloud && analysisOutput.word_cloud.length > 0 && (() => {
                   const cloudTags = sanitizeWordCloud(
                     analysisOutput.word_cloud as unknown as Record<string, unknown>[]
                   );
                   return cloudTags.length > 0 ? (
-                    <Panel title="关键词云" delay={0.1}>
+                    <Panel title="Key terms" delay={0.1}>
                       <TagCloud
                         minSize={12}
                         maxSize={28}
@@ -356,7 +356,7 @@ export default function DetailPage() {
                   ) : null;
                 })()}
 
-                {/* 查看面试题 CTA — 词云正下方 */}
+                {/* Practice interview questions CTA — 词云正下方 */}
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -391,14 +391,14 @@ export default function DetailPage() {
                             <circle className="opacity-30" cx="12" cy="12" r="10" stroke="white" strokeWidth="3" />
                             <path className="opacity-90" fill="white" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                           </svg>
-                          生成中...
+                          Preparing questions…
                         </>
                       ) : (
                         <>
                           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
                           </svg>
-                          查看面试题
+                          Practice interview questions
                         </>
                       )}
                     </span>
@@ -408,7 +408,7 @@ export default function DetailPage() {
 
             </div>
 
-            {/* ── Bottom: 重新分析 ── */}
+            {/* ── Bottom: Edit job description or resume ── */}
             <motion.div
               className="mt-4 flex items-center justify-start"
               initial={{ opacity: 0 }}
@@ -423,7 +423,7 @@ export default function DetailPage() {
                   <polyline points="1 4 1 10 7 10" />
                   <path d="M3.51 15a9 9 0 1 0 .49-3.46" />
                 </svg>
-                重新分析
+                Edit job description or resume
               </button>
             </motion.div>
 

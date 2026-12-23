@@ -68,7 +68,7 @@ export async function uploadResume(file: File): Promise<string> {
   const json = await res.json();
 
   if (!res.ok) {
-    throw new DifyError(json.error ?? "文件上传失败", res.status, json.code);
+    throw new DifyError(json.error ?? "We couldn’t upload your resume. Please try again.", res.status, json.code);
   }
   return json.file_id as string;
 }
@@ -87,7 +87,7 @@ export async function runAnalysis(
   const json = await res.json();
 
   if (!res.ok) {
-    throw new DifyError(json.error ?? "分析失败", res.status, json.code);
+    throw new DifyError(json.error ?? "We couldn’t check your match. Please try again.", res.status, json.code);
   }
   return json.output as StructuredOutput;
 }
@@ -106,7 +106,7 @@ export async function runInterview(
   const json = await res.json();
 
   if (!res.ok) {
-    throw new DifyError(json.error ?? "面试题生成失败", res.status, json.code);
+    throw new DifyError(json.error ?? "We couldn’t prepare your interview questions. Please try again.", res.status, json.code);
   }
   return json.output as InterviewOutput;
 }

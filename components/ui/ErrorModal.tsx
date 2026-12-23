@@ -7,21 +7,6 @@ interface ErrorModalProps {
   onClose: () => void;
 }
 
-const FRIENDLY: Record<string, string> = {
-  "Token 过期": "API Token 已过期，请联系管理员更新配置。",
-  "unsupported": "文件格式不支持，请上传 PDF、Word 或 TXT 格式的简历。",
-  "file size": "文件过大，请压缩后重新上传（建议 10MB 以内）。",
-  "rate limit": "请求过于频繁，请稍等片刻后再试。",
-  "401": "API 认证失败，请检查 API Key 配置。",
-};
-
-function friendlyMessage(raw: string): string {
-  for (const [key, msg] of Object.entries(FRIENDLY)) {
-    if (raw.toLowerCase().includes(key.toLowerCase())) return msg;
-  }
-  return raw;
-}
-
 export default function ErrorModal({ message, onClose }: ErrorModalProps) {
   return (
     <AnimatePresence>
@@ -79,7 +64,7 @@ export default function ErrorModal({ message, onClose }: ErrorModalProps) {
                     <line x1="12" y1="16" x2="12.01" y2="16" />
                   </svg>
                 </div>
-                <h3 className="font-semibold text-slate-700 text-sm">出现了一点问题</h3>
+                <h3 className="font-semibold text-slate-700 text-sm">Something went wrong</h3>
 
                 {/* Close */}
                 <button
@@ -95,18 +80,8 @@ export default function ErrorModal({ message, onClose }: ErrorModalProps) {
 
               {/* Message */}
               <p className="text-slate-600 text-sm leading-relaxed">
-                {friendlyMessage(message)}
+                {message}
               </p>
-
-              {/* Raw error (collapsed) */}
-              <details className="group">
-                <summary className="text-xs text-slate-400 cursor-pointer select-none hover:text-slate-500 transition-colors">
-                  查看详细错误信息
-                </summary>
-                <p className="mt-2 text-xs text-slate-500 font-mono bg-slate-50 rounded-lg px-3 py-2 break-all leading-relaxed">
-                  {message}
-                </p>
-              </details>
 
               {/* Action */}
               <button
@@ -116,7 +91,7 @@ export default function ErrorModal({ message, onClose }: ErrorModalProps) {
                   background: "linear-gradient(135deg, #60a5fa, #34d399)",
                 }}
               >
-                我知道了
+                Close
               </button>
             </div>
           </motion.div>
